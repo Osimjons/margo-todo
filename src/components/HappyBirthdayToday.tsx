@@ -2,8 +2,17 @@ import { Button, Stack, Dialog, DialogTitle, Typography } from "@mui/material";
 import JSConfetti from "js-confetti";
 import { useEffect, useState } from "react";
 
+const getTodayString = () => {
+  const today = new Date();
+  const day = String(today.getDate()).padStart(2, "0");
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  return `${day}.${month}`;
+};
+
+const happyBirthday = "24.10";
+
 export const HappyBirthdayToday = () => {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(() => getTodayString() === happyBirthday);
   const handleBirthdayThanks = () => {
     const confetti = new JSConfetti();
     confetti.addConfetti({
@@ -14,26 +23,22 @@ export const HappyBirthdayToday = () => {
     setOpen(false);
   };
 
-  const happyBirthday = "24.10";
-  const today = new Date();
-
-  // Форматируем текущую дату в строку нужного формата (ДД.ММ.ГГГГ)
-  const day = String(today.getDate()).padStart(2, "0");
-  const month = String(today.getMonth() + 1).padStart(2, "0"); // Месяцы идут с 0 до 11
-
-  const todayString = `${day}.${month}`;
-
-  // Теперь сравниваем две строки
-  const isHappyBirthdayToday = todayString === happyBirthday;
-
   useEffect(() => {
-    if (isHappyBirthdayToday) {
-      const timer = setTimeout(() => {
-        setOpen(true);
-      }, 0); // выполнится сразу после завершения текущего рендера
+    let timer: ReturnType<typeof setTimeout>;
 
-      return () => clearTimeout(timer); // очищаем таймер при размонтировании
-    }
+    const scheduleNextCheck = () => {
+      const now = new Date();
+      const nextMidnight = new Date(now);
+      nextMidnight.setHours(24, 0, 0, 100);
+
+      timer = setTimeout(() => {
+        setOpen(getTodayString() === happyBirthday);
+        scheduleNextCheck();
+      }, nextMidnight.getTime() - now.getTime());
+    };
+
+    scheduleNextCheck();
+    return () => clearTimeout(timer);
   }, []);
 
   return (

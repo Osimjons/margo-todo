@@ -10,6 +10,7 @@ import { CreateHabit } from "../create-habit/CreateHabit";
 import "./HabitTracker.css";
 import { ImportAndExportHabits } from "../habit-actions/ImportAndExportHabits";
 import { HappyBirthdayToday } from "../HappyBirthdayToday";
+import { HappyNewYear } from "../HappyNewYear";
 
 export const HabitTracker = () => {
   const habits = useHabits();
@@ -19,6 +20,7 @@ export const HabitTracker = () => {
     <div className="habit-tracker">
       <CreateHabit key={habits.length} />
       <HappyBirthdayToday />
+      <HappyNewYear />
 
       <ImportAndExportHabits isCanDownload={habits.length > 0} />
 
